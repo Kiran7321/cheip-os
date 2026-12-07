@@ -1,0 +1,27 @@
+{
+  "name": "Samsung Galaxy A12 (SM-A125F/DS)",
+  "codename": "samsung-a125f",
+  "arch": "aarch64",
+  "pmos_device": "samsung-a125f",
+  "status": "port",
+  "maintainer": "TODO-your-github-username",
+  "works": [],
+  "missing": [
+    "boot",
+    "display",
+    "touch",
+    "gpu",
+    "wifi",
+    "bluetooth",
+    "audio",
+    "charging",
+    "battery",
+    "usb",
+    "sensors",
+    "modem",
+    "camera",
+    "suspend"
+  ],
+  "install": "download-mode",
+  "notes": "MT6765 (Helio P35), PowerVR GE8320 GPU, PMIC MT6357, eMMC storage. No mainline kernel bring-up exists yet for this exact board -- first attempt anywhere, built on evilMyQueen/linux-mt6765 (mt6765-devel). No lk2nd (MediaTek unsupported there); boot flow is Samsung Download Mode, not fastboot chainload. GPU has no Mesa/DRM driver anywhere in the community for this chip -- plan is the shell's software renderer, no GPU accel, at least initially. Bootloader confirmed unlocked on the physical device (verifiedbootstate=orange). Nothing flashed yet. Full background in research/samsung-a125f-notes.md."
+}

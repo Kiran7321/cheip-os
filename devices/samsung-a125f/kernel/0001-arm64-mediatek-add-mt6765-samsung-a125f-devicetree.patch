@@ -1,0 +1,183 @@
+From: Cheip OS <cheipstudio@gmail.com>
+Subject: [PATCH] arm64: mediatek: add mt6765-samsung-a125f devicetree
+
+DRAFT, untested on hardware. First devicetree for a Samsung A0-series
+MT6765 phone in this tree (or anywhere, as far as research for this port
+turned up). Based on the structure of the one working board here,
+mt6765-nokia-roo.dts, with values cross-checked against the vendor
+devicetree extracted from the stock A125FXXS6CXJ1 firmware's boot.img.
+
+Confirmed transferable from the vendor DT: PMIC is MT6357 (same chip the
+Nokia board already uses successfully), storage is eMMC, GPU is PowerVR
+Rogue (no mainline driver anywhere for this chip -- expect software
+rendering only, see research/samsung-a125f-notes.md in the Cheip OS repo).
+
+Deliberately left unfinished, marked with TODO comments in the file itself:
+UART console pin routing, eMMC/SD pinmux, USB pinmux, DSI panel bring-up,
+touch IC wiring, and power/volume key GPIOs. None of these were safe to
+guess from the vendor DT dump alone without real hardware probing -- see
+the file's own header comment for specifics. The Nokia reference board
+this is modeled on has its own display block disabled and only 4 of 8 CPU
+cores enabled (a firmware power-up bug on the second cluster) -- this
+board may or may not hit the same issues; cpu4-7 are left enabled here as
+a first attempt, to be reverted the same way if it doesn't boot.
+
+diff --git a/arch/arm64/boot/dts/mediatek/Makefile b/arch/arm64/boot/dts/mediatek/Makefile
+index b73e613d1..6981f28aa 100644
+--- a/arch/arm64/boot/dts/mediatek/Makefile
++++ b/arch/arm64/boot/dts/mediatek/Makefile
+@@ -2,6 +2,7 @@
+ dtb-$(CONFIG_ARCH_MEDIATEK) += mt2712-evb.dtb
+ dtb-$(CONFIG_ARCH_MEDIATEK) += mt6755-evb.dtb
+ # dtb-$(CONFIG_ARCH_MEDIATEK) += mt6765-nokia-roo.dtb
++dtb-$(CONFIG_ARCH_MEDIATEK) += mt6765-samsung-a125f.dtb
+ dtb-$(CONFIG_ARCH_MEDIATEK) += mt6762g-xiaomi-dandelion.dtb
+ dtb-$(CONFIG_ARCH_MEDIATEK) += mt6779-evb.dtb
+ dtb-$(CONFIG_ARCH_MEDIATEK) += mt6795-evb.dtb
+diff --git a/arch/arm64/boot/dts/mediatek/mt6765-samsung-a125f.dts b/arch/arm64/boot/dts/mediatek/mt6765-samsung-a125f.dts
+new file mode 100644
+index 000000000..3f123c273
+--- /dev/null
++++ b/arch/arm64/boot/dts/mediatek/mt6765-samsung-a125f.dts
+@@ -0,0 +1,141 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * Device Tree Source for Samsung Galaxy A12 (SM-A125F/DS, "a12nnxx")
++ *
++ * DRAFT, UNTESTED. Written from the stock A125FXXS6CXJ1 firmware's
++ * devicetree (extracted from boot.img, not yet from real hardware probing)
++ * and the mt6765-nokia-roo.dts board as a structural template. See
++ * research/samsung-a125f-notes.md in the Cheip OS tree for sourcing.
++ *
++ * Confirmed from the vendor devicetree: PMIC is MT6357 (same as this
++ * fork's one working board), eMMC storage, Goodix touchscreen + Goodix
++ * side-mounted fingerprint sensor, GPU is PowerVR Rogue (no mainline
++ * driver anywhere -- expect software rendering only).
++ *
++ * NOT yet filled in / NOT verified (needs real board probing before this
++ * boots anything): exact UART console routing (the stock vendor DT has a
++ * uart0 node but retail phones don't always expose a physical debug UART
++ * -- may need PCB test points), eMMC/SD pinmux numbers, USB pinmux,
++ * panel/DSI timings, touch IC pinmux and reset/power sequencing, power and
++ * volume key wiring. The Nokia reference board itself has no working
++ * display either (DSI block is disabled there too) -- panel bring-up here
++ * is unproven territory, not a copy job.
++ */
++
++/dts-v1/;
++
++#include <dt-bindings/gpio/gpio.h>
++#include <dt-bindings/input/input.h>
++#include <dt-bindings/pinctrl/mediatek,mt6765-pinfunc.h>
++
++#include "mt6765.dtsi"
++#include "mt6357.dtsi"
++
++/ {
++	chassis-type = "handset";
++	compatible = "samsung,a12nnxx", "mediatek,mt6765";
++	model = "Samsung Galaxy A12 (SM-A125F/DS)";
++
++	aliases {
++		mmc0 = &mmc0;
++		mmc1 = &mmc1;
++		serial0 = &uart0;
++	};
++
++	chosen {
++		stdout-path = "serial0:921600n8";
++	};
++
++	/* The following are required by stock bootloader */
++	reserved-memory {
++		#address-cells = <2>;
++		#size-cells = <2>;
++		ranges;
++	};
++
++	scp@10500000 {
++		compatible = "mediatek,scp";
++	};
++};
++
++/*
++ * CPU wiring copied from the one confirmed-working board in this fork
++ * (mt6765-nokia-roo.dts). Same PMIC (MT6357), so this part should be
++ * directly applicable -- but note that board also had to disable its
++ * second CPU cluster (cpu4-7) due to an MCDI/firmware power-up bug; we
++ * don't yet know if the same bug hits this board. Leave cpu4-7 enabled
++ * here as a first try and watch for a hang/crash on first boot -- if it
++ * happens, disable them the same way Nokia's board does, as a known
++ * working fallback.
++ */
++&cpu0 {
++	proc-supply = <&mt6357_vproc_reg>;
++	sram-supply = <&mt6357_vsram_proc_reg>;
++};
++
++&cpu1 {
++	proc-supply = <&mt6357_vproc_reg>;
++	sram-supply = <&mt6357_vsram_proc_reg>;
++};
++
++&cpu2 {
++	proc-supply = <&mt6357_vproc_reg>;
++	sram-supply = <&mt6357_vsram_proc_reg>;
++};
++
++&cpu3 {
++	proc-supply = <&mt6357_vproc_reg>;
++	sram-supply = <&mt6357_vsram_proc_reg>;
++};
++
++&cpu4 {
++	proc-supply = <&mt6357_vproc_reg>;
++	sram-supply = <&mt6357_vsram_proc_reg>;
++};
++
++&cpu5 {
++	proc-supply = <&mt6357_vproc_reg>;
++	sram-supply = <&mt6357_vsram_proc_reg>;
++};
++
++&cpu6 {
++	proc-supply = <&mt6357_vproc_reg>;
++	sram-supply = <&mt6357_vsram_proc_reg>;
++};
++
++&cpu7 {
++	proc-supply = <&mt6357_vproc_reg>;
++	sram-supply = <&mt6357_vsram_proc_reg>;
++};
++
++&mt6357_pmic {
++	interrupt-controller;
++	interrupt-parent = <&pio>;
++	#interrupt-cells = <2>;
++	/* TODO: confirm the actual PMIC IRQ pin for this board -- copied
++	 * Nokia's <144 IRQ_TYPE_LEVEL_HIGH> as a placeholder, not verified
++	 * against this board's vendor DT yet. */
++};
++
++&mt6357_vdram_reg {
++	regulator-always-on;
++};
++
++&pwrap {
++	status = "okay";
++};
++
++&uart0 {
++	status = "okay";
++	/* TODO: pinctrl-0/pinctrl-names once the console pinmux is
++	 * confirmed against this board's vendor DT and/or a real UART
++	 * test point on the PCB. */
++};
++
++/*
++ * TODO, not started: mmc0 (eMMC)/mmc1 (SD) pin wiring, USB OTG, DSI panel,
++ * Goodix touchscreen, power/volume keys (the vendor DT handles the power
++ * key through the PMIC's own key controller -- mt6357keys/power -- not
++ * generic gpio-keys like the Nokia board; volume keys not yet located in
++ * the vendor DT dump).
++ */

@@ -1,0 +1,28 @@
+deviceinfo_format_version="0"
+deviceinfo_name="Samsung Galaxy A12"
+deviceinfo_manufacturer="Samsung"
+deviceinfo_codename="samsung-a125f"
+deviceinfo_year="2020"
+deviceinfo_dtb="mt6765-samsung-a125f"
+deviceinfo_arch="aarch64"
+
+# DRAFT -- not yet verified on hardware. Filled in from the stock
+# A125FXXS6CXJ1 firmware's boot.img + devicetree, cross-referenced against
+# evilMyQueen/linux-mt6765 (mt6765-devel). See
+# research/samsung-a125f-notes.md for sourcing and open questions before
+# any of this is trusted.
+
+deviceinfo_chassis="handset"
+deviceinfo_keyboard="false"
+deviceinfo_external_storage="true"
+deviceinfo_screen_width="720"
+deviceinfo_screen_height="1600"
+deviceinfo_flash_methods="fastboot"
+deviceinfo_generate_legacy_uboot_initfs="0"
+deviceinfo_bootimg_qcdt="false"
+deviceinfo_legacy_uboot_initfs="0"
+
+# No lk2nd: MediaTek isn't supported by lk2nd at all (Qualcomm-only
+# project). Boot flow goes through Samsung Download Mode (Odin/heimdall),
+# not fastboot-chainloaded lk2nd like Cheip OS's other devices.
+deviceinfo_flash_heimdall_partition_kernel="boot"
